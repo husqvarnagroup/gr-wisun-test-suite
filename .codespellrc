@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 GARDENA GmbH
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+[codespell]
+# requirements.txt is pip-compile output full of hashes; samples are binary recordings
+skip = ./.git,./requirements.txt,./samples,./.ruff_cache,./.rumdl_cache,./.pytest_cache,./.venv,./uv.lock

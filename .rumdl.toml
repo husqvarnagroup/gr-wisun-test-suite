@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: 2026 GARDENA GmbH
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+[global]
+disable = [
+    # The README uses setext headings with = for its top-level sections, which reads as
+    # several level-one headings in one document.
+    "MD025",
+]
+
+[MD013]
+# 80 columns; tables and code blocks are exempt, since padding a table and quoting a
+# command verbatim both need the room
+line-length = 80
+tables = false
+code-blocks = false

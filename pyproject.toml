@@ -1,0 +1,71 @@
+# SPDX-FileCopyrightText: 2026 GARDENA GmbH
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# This file configures the development tooling only. The tests themselves need GNU Radio
+# and an installed gr-wisun, as described in README.md, which uv does not provide.
+[project]
+name = "gr-wisun-test-suite-tooling"
+version = "0"
+requires-python = ">=3.11"
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+# the project's own limit, as recorded in .editorconfig, and the same as gr-wisun's
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+# the same rule set as gr-wisun
+select = [
+    "B",    # flake8-bugbear
+    "BLE",  # flake8-blind-except
+    "C4",   # flake8-comprehensions
+    "D",    # pydocstyle - the tree documents every module, class and function
+    "E",    # pycodestyle errors
+    "F",    # pyflakes
+    "I",    # isort
+    "ISC",  # flake8-implicit-str-concat
+    "RUF",  # ruff's own
+    "SIM",  # flake8-simplify
+    "TRY",  # tryceratops
+    "UP",   # pyupgrade
+    "W",    # pycodestyle warnings
+]
+ignore = [
+    # one of these two has to go; the tree puts the summary on the line after """
+    "D213",  # multi-line-summary-second-line
+    # the non-ASCII characters here are deliberate typography (dashes, units), not paste
+    # damage
+    "RUF001",  # ambiguous-unicode-character-string
+    "RUF002",  # ambiguous-unicode-character-docstring
+    "RUF003",  # ambiguous-unicode-character-comment
+    # would require a class per message for exceptions that are raised once and read by a
+    # person; the message at the raise site is the useful place for it
+    "TRY003",  # raise-vanilla-args
+    # a two-branch if/else is often clearer than a conditional expression
+    "SIM108",  # if-else-block-instead-of-if-exp
+    # these two contradict each other; ISC004 is kept, because an unparenthesized
+    # concatenation inside a collection really is a trap
+    "ISC002",  # multi-line-implicit-string-concatenation
+    "ISC003",  # explicit-string-concatenation
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "pep257"
+
+[tool.ruff.lint.isort]
+# the test suite's own modules, imported as top-level modules since pytest puts the
+# repository root on the path
+known-first-party = ["channel", "isolation", "pcapng", "receiver", "reference", "sample_files"]
+
+[dependency-groups]
+# Linting tooling. Run a single tool with `uv run --group dev <tool>`.
+dev = [
+    "codespell",
+    "ruff",
+    "rumdl",
+    "yamllint",
+]
