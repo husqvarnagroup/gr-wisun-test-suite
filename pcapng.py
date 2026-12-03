@@ -86,14 +86,30 @@ def parse_packet(block):
 
 
 def parse_stream(blocks):
-    """Split a sequence of blocks into packets and a count of each leading block type."""
+    """Split a sequence of blocks into packets and a count of each leading block type.
+
+    Also checks the order a reader relies on: the stream opens with a section header, and
+    every packet refers to an interface described earlier in its own section, since a section
+    header starts over with no interfaces.
+    """
     packets = []
     counts = {SECTION_HEADER_BLOCK: 0, INTERFACE_DESCRIPTION_BLOCK: 0}
+    # interfaces described in the current section; None before the first section header
+    interfaces = None
     for block in blocks:
         kind = block_type(block)
         if kind == ENHANCED_PACKET_BLOCK:
+            assert interfaces is not None, "packet before any section header"
+            interface_id = struct.unpack("<I", block[8:12])[0]
+            assert interface_id < interfaces, \
+                f"packet refers to interface {interface_id}, its section describes {interfaces}"
             packets.append(parse_packet(block))
         else:
             assert kind in counts, f"unexpected pcapng block type {kind:#x}"
             counts[kind] += 1
+            if kind == SECTION_HEADER_BLOCK:
+                interfaces = 0
+            else:
+                assert interfaces is not None, "interface description before any section header"
+                interfaces += 1
     return packets, counts
