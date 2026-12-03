@@ -39,10 +39,10 @@ from reference import best_match, hamming_distance, reference_packets
 from sample_files import fileinfo, uses_fec
 
 # Signal-to-noise ratios to test, in dB, wideband at the receiver input — see channel.py for
-# what that means. The receive chain breaks down between 15 dB and 10 dB for most
-# recordings, so this brackets the interesting region and then goes well past it, because
-# the "no invented packets" check is most valuable where nothing should decode at all.
-SNR_LEVELS = (20, 15, 12, 10, 6)
+# what that means. The receive chain breaks down between 5 dB and 2 dB for most recordings,
+# so this brackets the interesting region and then goes past it, because the "no invented
+# packets" check is most valuable where nothing should decode at all.
+SNR_LEVELS = (20, 8, 5, 4, 3, 2, 0)
 
 # Noise seeds each point is run with. The recordings hold only 4 to 21 packets, so a single
 # run gives a decode rate far too coarse to assert on; a fixed list keeps the aggregate
@@ -60,39 +60,48 @@ DECIMATION = 2
 # Points whose baseline is well below 1.0 sit on a cliff and move a long way for a small
 # change anywhere in the chain, so their floors are set at roughly half the baseline and do
 # no more than catch a collapse. Points near 1.0 are held close.
-# Floors whose comment names an older value also pin that change down: they sit above what
-# the wider channel filter or the 24-bit preamble requirement managed, so reverting either
-# fails them rather than merely eating margin.
 MINIMUM_DECODE_RATE = {
     'samples/single_channel/ping_1Msps_863MHz_50ksps_channel0.cfile': {
-        20: 0.90,  # 0.98
-        15: 0.90,  # 1.00
-        12: 0.90,  # 1.00
-        10: 0.90,  # 1.00
-        6: 0.55,   # 0.67, 0.50 with the wider filter
+        20: 0.95,  # 1.00
+        8: 0.95,   # 1.00
+        5: 0.95,   # 1.00
+        4: 0.95,   # 1.00
+        3: 0.95,   # 1.00
+        2: 0.95,   # 1.00
+        0: 0.70,   # 0.88
     },
     'samples/single_channel/ping_1Msps_863MHz_100ksps_channel0.cfile': {
         20: 0.95,  # 1.00
-        15: 0.95,  # 1.00
-        12: 0.95,  # 1.00
-        10: 0.75,  # 0.79, 0.49 with the wider filter, 0.70 at a 24-bit preamble
+        8: 0.95,   # 1.00
+        5: 0.95,   # 1.00
+        4: 0.95,   # 1.00
+        3: 0.90,   # 0.98
+        2: 0.35,   # 0.71
+        0: 0.25,   # 0.48
     },
     'samples/single_channel/ping_1Msps_863MHz_100ksps_channel0_on_air.cfile': {
         20: 0.95,  # 1.00
-        15: 0.90,  # 1.00
-        12: 0.70,  # 0.89, 0.56 with the wider filter
+        8: 0.95,   # 1.00
+        5: 0.95,   # 1.00
+        4: 0.70,   # 0.86
+        3: 0.30,   # 0.56
+        2: 0.10,   # 0.22
     },
     'samples/single_channel/ping_1Msps_863MHz_PhyModeId_0x13_channel_0.cfile': {
-        20: 0.60,  # 0.75 - this recording's 169-octet frame needs a short preamble
-        15: 0.75,  # 0.92, 0.83 at a 24-bit preamble
-        13: 0.65,  # 0.75, 0.33 with the wider filter, 0.58 at a 24-bit preamble
-        12: 0.45,  # 0.58, 0.33 at a 24-bit preamble
+        20: 0.90,  # 1.00
+        8: 0.90,   # 1.00
+        5: 0.75,   # 0.92
+        4: 0.35,   # 0.67
+        3: 0.25,   # 0.50
+        2: 0.15,   # 0.33
     },
     'samples/single_channel/ping2_1Msps_863MHz_PhyModeId_0x13_channel_0.cfile': {
-        20: 0.95,  # 1.00
-        15: 0.95,  # 1.00
-        13: 0.70,  # 0.83, 0.67 with the wider filter
-        12: 0.55,  # 0.67, 0.50 at a 24-bit preamble
+        20: 0.90,  # 1.00
+        8: 0.90,   # 1.00
+        5: 0.65,   # 0.83
+        4: 0.30,   # 0.58
+        3: 0.25,   # 0.50
+        2: 0.15,   # 0.33
     },
 }
 
@@ -109,7 +118,7 @@ CLOCK_ERRORS = (0.9999, 0.99995, 1.0, 1.00005, 1.0001)
 # far too clean to show either impairment costing anything within the ranges above, so these
 # combine them with a moderate, already-lossy noise level from SNR_LEVELS -- the fixed point
 # the decode-rate floors below are measured at.
-FIXED_IMPAIRMENT_SNR_DB = 12
+FIXED_IMPAIRMENT_SNR_DB = 4
 
 DECODE_RATE_POINTS = [(filename, snr_db)
                       for filename, floors in MINIMUM_DECODE_RATE.items()
@@ -271,76 +280,87 @@ def test_sample_clock_error_does_not_invent_packets(filename, epsilon):
 
 # Minimum decode rate at each carrier offset, at FIXED_IMPAIRMENT_SNR_DB, with the measured
 # baseline beside it -- same convention as MINIMUM_DECODE_RATE, read off
-# test_sweep_decode_rate_vs_carrier_offset. The first FEC sample is left out, same as it is
-# from MINIMUM_DECODE_RATE at this SNR: its baseline is already marginal unimpaired (per the
-# note there) and its 12-packet count makes the rate too coarse to floor meaningfully.
+# test_sweep_decode_rate_vs_carrier_offset.
 MINIMUM_DECODE_RATE_CARRIER_OFFSET = {
     'samples/single_channel/ping_1Msps_863MHz_50ksps_channel0.cfile': {
-        0: 0.90,       # 1.00
-        2500: 0.90,    # 1.00
-        5000: 0.90,    # 1.00
-        10000: 0.90,   # 0.98
-        15000: 0.90,   # 0.98
-        20000: 0.85,   # 0.97
+        0: 0.95,      # 1.00
+        2500: 0.95,   # 1.00
+        5000: 0.95,   # 1.00
+        10000: 0.95,  # 1.00
+        15000: 0.95,  # 1.00
+        20000: 0.95,  # 1.00
     },
     'samples/single_channel/ping_1Msps_863MHz_100ksps_channel0.cfile': {
-        0: 0.90,       # 1.00
-        2500: 0.90,    # 1.00
-        5000: 0.90,    # 1.00
-        10000: 0.90,   # 1.00
-        15000: 0.90,   # 1.00
-        20000: 0.80,   # 0.89
+        0: 0.95,      # 1.00
+        2500: 0.95,   # 1.00
+        5000: 0.95,   # 1.00
+        10000: 0.95,  # 1.00
+        15000: 0.95,  # 1.00
+        20000: 0.95,  # 1.00
     },
     'samples/single_channel/ping_1Msps_863MHz_100ksps_channel0_on_air.cfile': {
-        0: 0.70,       # 0.84, was 0.56
-        2500: 0.70,    # 0.83, was 0.67
-        5000: 0.70,    # 0.84, was 0.68
-        10000: 0.70,   # 0.86, was 0.56
-        15000: 0.65,   # 0.81, was 0.65
-        20000: 0.55,   # 0.71, was 0.51
+        0: 0.70,      # 0.86
+        2500: 0.70,   # 0.89
+        5000: 0.70,   # 0.89
+        10000: 0.75,  # 0.92
+        15000: 0.70,  # 0.89
+        20000: 0.65,  # 0.81
+    },
+    'samples/single_channel/ping_1Msps_863MHz_PhyModeId_0x13_channel_0.cfile': {
+        0: 0.35,      # 0.67
+        2500: 0.25,   # 0.50
+        5000: 0.25,   # 0.50
+        10000: 0.30,  # 0.58
+        15000: 0.30,  # 0.58
+        20000: 0.25,  # 0.50
     },
     'samples/single_channel/ping2_1Msps_863MHz_PhyModeId_0x13_channel_0.cfile': {
-        0: 0.35,       # 0.50
-        2500: 0.40,    # 0.58
-        5000: 0.45,    # 0.67, was 0.50
-        10000: 0.45,   # 0.67, was 0.42
-        15000: 0.40,   # 0.58
-        20000: 0.35,   # 0.50
+        0: 0.30,      # 0.58
+        2500: 0.35,   # 0.67
+        5000: 0.35,   # 0.67
+        10000: 0.35,  # 0.67
+        15000: 0.30,  # 0.58
+        20000: 0.25,  # 0.50
     },
 }
 
-# Minimum decode rate at each clock error, at FIXED_IMPAIRMENT_SNR_DB, read off
-# test_sweep_decode_rate_vs_clock_error. ping2's 1.00005 point used to be a full collapse
-# (0/12) before the symbol-synchronizer retuning in baseband_channel_receiver.py; it
-# recovers to a floorable rate now and is included like every other point.
+# Minimum decode rate at each clock error, at FIXED_IMPAIRMENT_SNR_DB, with the measured
+# baseline beside it, read off test_sweep_decode_rate_vs_clock_error.
 MINIMUM_DECODE_RATE_CLOCK_ERROR = {
     'samples/single_channel/ping_1Msps_863MHz_50ksps_channel0.cfile': {
-        0.9999: 0.90,    # 1.00
-        0.99995: 0.90,   # 1.00
-        1.0: 0.90,       # 1.00
-        1.00005: 0.85,   # 0.95
-        1.0001: 0.90,    # 1.00
+        0.9999: 0.95,   # 1.00
+        0.99995: 0.95,  # 1.00
+        1.0: 0.95,      # 1.00
+        1.00005: 0.95,  # 1.00
+        1.0001: 0.95,   # 1.00
     },
     'samples/single_channel/ping_1Msps_863MHz_100ksps_channel0.cfile': {
-        0.9999: 0.90,    # 0.98
-        0.99995: 0.90,   # 1.00
-        1.0: 0.90,       # 1.00
-        1.00005: 0.90,   # 1.00
-        1.0001: 0.90,    # 0.98
+        0.9999: 0.95,   # 1.00
+        0.99995: 0.95,  # 1.00
+        1.0: 0.95,      # 1.00
+        1.00005: 0.95,  # 1.00
+        1.0001: 0.95,   # 1.00
     },
     'samples/single_channel/ping_1Msps_863MHz_100ksps_channel0_on_air.cfile': {
-        0.9999: 0.65,    # 0.78, was 0.57
-        0.99995: 0.70,   # 0.86, was 0.56
-        1.0: 0.70,       # 0.84, was 0.56
-        1.00005: 0.65,   # 0.81, was 0.59
-        1.0001: 0.70,    # 0.83, was 0.54
+        0.9999: 0.70,   # 0.87
+        0.99995: 0.70,  # 0.89
+        1.0: 0.70,      # 0.86
+        1.00005: 0.75,  # 0.90
+        1.0001: 0.70,   # 0.89
+    },
+    'samples/single_channel/ping_1Msps_863MHz_PhyModeId_0x13_channel_0.cfile': {
+        0.9999: 0.30,   # 0.58
+        0.99995: 0.35,  # 0.67
+        1.0: 0.35,      # 0.67
+        1.00005: 0.35,  # 0.67
+        1.0001: 0.30,   # 0.58
     },
     'samples/single_channel/ping2_1Msps_863MHz_PhyModeId_0x13_channel_0.cfile': {
-        0.9999: 0.40,    # 0.58
-        0.99995: 0.35,   # 0.50
-        1.0: 0.35,       # 0.50
-        1.00005: 0.30,   # 0.42
-        1.0001: 0.40,    # 0.58
+        0.9999: 0.30,   # 0.58
+        0.99995: 0.35,  # 0.67
+        1.0: 0.30,      # 0.58
+        1.00005: 0.30,  # 0.58
+        1.0001: 0.35,   # 0.67
     },
 }
 
@@ -353,40 +373,36 @@ CLOCK_ERROR_POINTS = [(filename, epsilon)
 
 # Maximum bit error rate at each signal-to-noise ratio, with the measured baseline beside
 # it (read off test_sweep_bit_error_rate). A ceiling rather than a floor: bit error rate
-# must not exceed this. Measured bit error rate is exactly zero at every point tested --
-# whenever a packet still frames and passes its own checks (length, path metric, FCS), its
-# payload bits are already right; errors at this signal-to-noise range cost whole packets
-# rather than flipping bits within one that otherwise passes -- so the ceiling is a small
-# margin, not half the baseline the way the decode-rate floors above are. Points use the
-# same SNR levels as MINIMUM_DECODE_RATE where that dict already has an entry, since those
-# are already known-good decode points; the first FEC file gets one even though
-# MINIMUM_DECODE_RATE omits 12 dB for it, since enough packets still decode there to compare.
+# must not exceed this. Measured bit error rate is exactly zero at every point here -- a
+# packet that still frames almost always passes its own checks too, with its payload bits
+# right; errors at these signal-to-noise ratios cost whole packets -- so the ceiling is a
+# small margin, not half the baseline the way the decode-rate floors above are. It only
+# turns non-zero below these points, on the on-air recording at 3 and 2 dB.
 MAXIMUM_BIT_ERROR_RATE = {
     'samples/single_channel/ping_1Msps_863MHz_50ksps_channel0.cfile': {
-        20: 0.0005,    # 0.0000
-        15: 0.0005,    # 0.0000
-        12: 0.0005,    # 0.0000
-        10: 0.0005,    # 0.0000
+        20: 0.0005,  # 0.0000
+        8: 0.0005,   # 0.0000
+        4: 0.0005,   # 0.0000
     },
     'samples/single_channel/ping_1Msps_863MHz_100ksps_channel0.cfile': {
-        20: 0.0005,    # 0.0000
-        15: 0.0005,    # 0.0000
-        12: 0.0005,    # 0.0000
+        20: 0.0005,  # 0.0000
+        8: 0.0005,   # 0.0000
+        4: 0.0005,   # 0.0000
     },
     'samples/single_channel/ping_1Msps_863MHz_100ksps_channel0_on_air.cfile': {
-        20: 0.0005,    # 0.0000
-        15: 0.0005,    # 0.0000
-        12: 0.0005,    # 0.0000
+        20: 0.0005,  # 0.0000
+        8: 0.0005,   # 0.0000
+        4: 0.0005,   # 0.0000
     },
     'samples/single_channel/ping_1Msps_863MHz_PhyModeId_0x13_channel_0.cfile': {
-        20: 0.0005,    # 0.0000
-        15: 0.0005,    # 0.0000
-        12: 0.0005,    # 0.0000
+        20: 0.0005,  # 0.0000
+        8: 0.0005,   # 0.0000
+        4: 0.0005,   # 0.0000
     },
     'samples/single_channel/ping2_1Msps_863MHz_PhyModeId_0x13_channel_0.cfile': {
-        20: 0.0005,    # 0.0000
-        15: 0.0005,    # 0.0000
-        12: 0.0005,    # 0.0000
+        20: 0.0005,  # 0.0000
+        8: 0.0005,   # 0.0000
+        4: 0.0005,   # 0.0000
     },
 }
 
@@ -433,7 +449,7 @@ def test_sweep_decode_rate(capsys):
     Deselected by default: this is the measurement the floors in `MINIMUM_DECODE_RATE` are
     read off, not an assertion. Run it with `pytest -m sweep -s`.
     """
-    levels = (25, 20, 17, 15, 13, 12, 11, 10, 8, 6)
+    levels = (20, 15, 12, 10, 8, 7, 6, 5, 4, 3, 2, 0)
     with capsys.disabled():
         print(f"\ndecode rate, decimation {DECIMATION}, seeds {SEEDS}\n")
         print(f"{'sample file':52s} {'native':>7s} " + " ".join(f"{level:>5d}" for level in levels))
@@ -496,7 +512,7 @@ def test_sweep_bit_error_rate(capsys):
     Deselected by default: this is the measurement the ceilings in `MAXIMUM_BIT_ERROR_RATE`
     are read off. Run it with `pytest -m sweep -s`.
     """
-    levels = (25, 20, 17, 15, 13, 12, 11, 10, 8, 6)
+    levels = (20, 15, 12, 10, 8, 7, 6, 5, 4, 3, 2, 0)
     with capsys.disabled():
         print(f"\nbit error rate, decimation {DECIMATION}, seeds {SEEDS}\n")
         print(f"{'sample file':52s} " + " ".join(f"{level:>7d}" for level in levels))
