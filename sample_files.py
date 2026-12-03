@@ -162,7 +162,7 @@ multi_channel_fileinfo = {
                 29: [56],           # a copy of channel 4's acknowledgement
                 30: [142, 56],
             },
-            packets_at_oversampling_4=23,
+            packets_at_oversampling_4=25,
             clipped_input_samples=10252,
             crc_error_packets=[(26, 167)],
             # only the bit-exact copies are found this way; the one on 26 differs from its

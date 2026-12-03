@@ -27,7 +27,7 @@ from sample_files import expected_packet_count, multi_channel_fileinfo
 FULL_OVERSAMPLING = None
 
 # A higher oversampling, which gets a floor of its own: it costs more CPU without receiving
-# more here, and one request of the high-gain recording is not even detected at it.
+# more real frames here.
 HIGHER_OVERSAMPLING = 4
 
 SAMPLES = sorted(multi_channel_fileinfo.keys())
