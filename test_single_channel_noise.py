@@ -68,7 +68,7 @@ MINIMUM_DECODE_RATE = {
         4: 0.95,   # 1.00
         3: 0.95,   # 1.00
         2: 0.95,   # 1.00
-        0: 0.70,   # 0.88
+        0: 0.70,   # 0.93
     },
     'samples/single_channel/ping_1Msps_863MHz_100ksps_channel0.cfile': {
         20: 0.95,  # 1.00
@@ -76,14 +76,14 @@ MINIMUM_DECODE_RATE = {
         5: 0.95,   # 1.00
         4: 0.95,   # 1.00
         3: 0.90,   # 0.98
-        2: 0.35,   # 0.71
+        2: 0.35,   # 0.70
         0: 0.25,   # 0.48
     },
     'samples/single_channel/ping_1Msps_863MHz_100ksps_channel0_on_air.cfile': {
         20: 0.95,  # 1.00
         8: 0.95,   # 1.00
         5: 0.95,   # 1.00
-        4: 0.70,   # 0.86
+        4: 0.70,   # 0.87
         3: 0.30,   # 0.56
         2: 0.10,   # 0.22
     },
@@ -299,17 +299,17 @@ MINIMUM_DECODE_RATE_CARRIER_OFFSET = {
         20000: 0.95,  # 1.00
     },
     'samples/single_channel/ping_1Msps_863MHz_100ksps_channel0_on_air.cfile': {
-        0: 0.70,      # 0.86
+        0: 0.70,      # 0.87
         2500: 0.70,   # 0.89
-        5000: 0.70,   # 0.89
-        10000: 0.75,  # 0.92
+        5000: 0.70,   # 0.87
+        10000: 0.75,  # 0.89
         15000: 0.70,  # 0.89
-        20000: 0.65,  # 0.81
+        20000: 0.65,  # 0.83
     },
     'samples/single_channel/ping_1Msps_863MHz_PhyModeId_0x13_channel_0.cfile': {
         0: 0.35,      # 0.67
-        2500: 0.25,   # 0.50
-        5000: 0.25,   # 0.50
+        2500: 0.25,   # 0.58
+        5000: 0.25,   # 0.58
         10000: 0.30,  # 0.58
         15000: 0.30,  # 0.58
         20000: 0.25,  # 0.50
@@ -343,9 +343,9 @@ MINIMUM_DECODE_RATE_CLOCK_ERROR = {
     },
     'samples/single_channel/ping_1Msps_863MHz_100ksps_channel0_on_air.cfile': {
         0.9999: 0.70,   # 0.87
-        0.99995: 0.70,  # 0.89
-        1.0: 0.70,      # 0.86
-        1.00005: 0.75,  # 0.90
+        0.99995: 0.70,  # 0.87
+        1.0: 0.70,      # 0.87
+        1.00005: 0.75,  # 0.89
         1.0001: 0.70,   # 0.89
     },
     'samples/single_channel/ping_1Msps_863MHz_PhyModeId_0x13_channel_0.cfile': {
