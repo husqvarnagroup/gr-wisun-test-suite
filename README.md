@@ -92,7 +92,8 @@ It checks two separate things:
   ones. This holds well below the point where anything still decodes,
   and it barely moves with the noise seed, so it is the sharp check.
 - **nothing collapses.** At least a floor fraction of the packets must
-  still be decoded. The floors are recorded from a measured baseline
+  still be decoded intact, i.e. with a valid frame check sequence. The
+  floors are recorded from a measured baseline
   with margin: they say "no worse than it was", not "as good as it
   should be".
 
@@ -117,16 +118,17 @@ Bit error rate
 --------------
 
 The decode-rate floors above are a packet-error-rate measure: a packet
-either comes out intact or it does not count. `test_single_channel_noise.py`
-additionally measures bit error rate among the packets that do still
-decode, against a reference derived from a clean (unimpaired) decode of
-each file (`reference.py`) and checked by its own frame check sequence
-before being trusted. This is a separate question from decode rate — a
-packet that never frames contributes to the packet-error-rate side, not
-to the bit error count, since there is no bit alignment to compare
-without a frame — and the two must not be combined into one rate.
-Ceilings live in `MAXIMUM_BIT_ERROR_RATE`, one per file and signal-to-
-noise ratio.
+either comes out intact or it does not count.
+`test_single_channel_noise.py` additionally measures bit error rate
+among the packets that still frame (have a length the recording
+contains), whether or not their frame check sequence verifies, against a
+reference derived from a clean (unimpaired) decode of each file
+(`reference.py`) and checked by its own frame check sequence before
+being trusted. This is a separate question from decode rate — a packet
+that never frames contributes to the packet-error-rate side, not to the
+bit error count, since there is no bit alignment to compare without a
+frame — and the two must not be combined into one rate. Ceilings live in
+`MAXIMUM_BIT_ERROR_RATE`, one per file and signal-to-noise ratio.
 
 Reading the curves
 -------------------
