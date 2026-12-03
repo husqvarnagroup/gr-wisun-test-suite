@@ -1,4 +1,3 @@
-# coding: utf-8
 #
 # Copyright (c) 2026 Gardena GmbH
 # SPDX-License-Identifier: GPL-3.0-or-later
@@ -7,6 +6,7 @@
 
 import pmt
 import pytest
+
 from receiver import decode_sample_file, single_channel_packet_receiver
 from sample_files import fileinfo, uses_fec
 

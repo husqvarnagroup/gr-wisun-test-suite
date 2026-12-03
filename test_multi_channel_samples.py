@@ -1,4 +1,3 @@
-# coding: utf-8
 #
 # Copyright (c) 2026 Gardena GmbH
 # SPDX-License-Identifier: GPL-3.0-or-later
@@ -17,12 +16,12 @@ leaves a lot behind; see `isolation.py`.
 import collections
 
 import pytest
+from gnuradio.wisun.configuration import WiSunConfiguration
+
 from isolation import run_isolated
 from pcapng import INTERFACE_DESCRIPTION_BLOCK, SECTION_HEADER_BLOCK, parse_stream
 from receiver import multi_channel_packet_receiver
 from sample_files import expected_packet_count, multi_channel_fileinfo
-
-from gnuradio.wisun.configuration import WiSunConfiguration
 
 # The oversampling needed to decode everything. The default is lower, trading packets for
 # the headroom to keep up with an SDR, so the complete decode is asserted at this one and

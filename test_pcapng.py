@@ -7,6 +7,7 @@
 import struct
 
 import pytest
+
 from pcapng import ENHANCED_PACKET_BLOCK, INTERFACE_DESCRIPTION_BLOCK, SECTION_HEADER_BLOCK, parse_stream
 
 # only the block type matters to the order check
