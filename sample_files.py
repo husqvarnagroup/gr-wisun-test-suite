@@ -1,4 +1,3 @@
-# coding: utf-8
 #
 # Copyright (c) 2026 Gardena GmbH
 # SPDX-License-Identifier: GPL-3.0-or-later
@@ -15,8 +14,8 @@ fileinfo = {
     # header and the whole PSDU, frame check sequence included, so each one is the frame length from the PHY header
     # plus the 4 octets of SFD and PHY header.
     'samples/single_channel/ping_1Msps_863MHz_50ksps_channel0.cfile': (
-        "5 pings from a device to a router. Each ping consists of ping request, ACK, ping response, ACK. "
-        "Device and router connected via cables & RF power splitter with a total attenuation of 56 dB.",
+        ("5 pings from a device to a router. Each ping consists of ping request, ACK, ping response, ACK. "
+         "Device and router connected via cables & RF power splitter with a total attenuation of 56 dB."),
         1000000,
         100000,
         100000,
@@ -25,10 +24,10 @@ fileinfo = {
         0x01
     ),
     'samples/single_channel/ping_1Msps_863MHz_100ksps_channel0.cfile': (
-        "5 pings from a device to a router. Each ping consists of ping request, ACK, ping response, ACK. "
-        "Device and router connected via cables & RF power splitter with a total attenuation of 56 dB. "
-        "DUT has 10 dB additional attenuation. "
-        "Additionally has a packet with a DODAG information object as last packet.",
+        ("5 pings from a device to a router. Each ping consists of ping request, ACK, ping response, ACK. "
+         "Device and router connected via cables & RF power splitter with a total attenuation of 56 dB. "
+         "DUT has 10 dB additional attenuation. "
+         "Additionally has a packet with a DODAG information object as last packet."),
         1000000,
         100000,
         200000,
@@ -37,9 +36,9 @@ fileinfo = {
         0x03
     ),
     'samples/single_channel/ping_1Msps_863MHz_100ksps_channel0_on_air.cfile': (
-        "5 pings from a device to a router. Each ping consists of ping request, ACK, ping response, ACK. "
-        "Device and router connected using antennas. DUT has 10 dB additional attenuation. "
-        "Additionally contains a PAN advertisement as last packet.",
+        ("5 pings from a device to a router. Each ping consists of ping request, ACK, ping response, ACK. "
+         "Device and router connected using antennas. DUT has 10 dB additional attenuation. "
+         "Additionally contains a PAN advertisement as last packet."),
         1000000,
         100000,
         200000,
@@ -48,8 +47,8 @@ fileinfo = {
         0x03
     ),
     'samples/single_channel/ping_1Msps_863MHz_PhyModeId_0x13_channel_0.cfile': (
-        "One ping from a device to a router on a FEC-coded PHY: ping request, ACK, ping response, ACK. "
-        "Channel plan 33, channel 0 (863.1 MHz).",
+        ("One ping from a device to a router on a FEC-coded PHY: ping request, ACK, ping response, ACK. "
+         "Channel plan 33, channel 0 (863.1 MHz)."),
         1000000,
         100000,
         200000,
@@ -58,8 +57,8 @@ fileinfo = {
         0x13
     ),
     'samples/single_channel/ping2_1Msps_863MHz_PhyModeId_0x13_channel_0.cfile': (
-        "One ping from a device to a router on a FEC-coded PHY: ping request, ACK, ping response, ACK. "
-        "Channel plan 33, channel 0 (863.1 MHz). Second recording of the same exchange.",
+        ("One ping from a device to a router on a FEC-coded PHY: ping request, ACK, ping response, ACK. "
+         "Channel plan 33, channel 0 (863.1 MHz). Second recording of the same exchange."),
         1000000,
         100000,
         200000,

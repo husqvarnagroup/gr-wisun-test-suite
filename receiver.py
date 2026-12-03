@@ -1,14 +1,13 @@
-# coding: utf-8
 #
 # Copyright (c) 2026 Gardena GmbH
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Receiver flow graphs for testing with recorded Wi-SUN packet samples."""
 
+import pmt
 from gnuradio import blocks, gr
 from gnuradio.wisun import multi_channel_receiver, single_channel_receiver
 from gnuradio.wisun.parameters import SUN_FSK_CHANNEL_PAGE, WISUN_FREQUENCY_BAND_802154_MAPPING
-import pmt
 
 
 class single_channel_packet_receiver(gr.top_block):

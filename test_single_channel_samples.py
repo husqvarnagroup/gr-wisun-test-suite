@@ -1,4 +1,3 @@
-# coding: utf-8
 #
 # Copyright (c) 2026 Gardena GmbH
 # SPDX-License-Identifier: GPL-3.0-or-later
@@ -6,6 +5,7 @@
 """Tests with recorded samples (packets on a single channel)."""
 
 import pytest
+
 import receiver
 from receiver import decode_sample_file
 from sample_files import fileinfo
