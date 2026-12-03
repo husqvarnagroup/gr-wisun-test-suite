@@ -101,18 +101,17 @@ def test_channels_the_regulatory_mask_excludes_are_received(filename):
 
 @pytest.mark.parametrize("filename", SAMPLES)
 def test_the_pcapng_stream_is_well_formed(filename):
-    """The stream must carry its leading blocks once per channel, and the bit rate per packet.
+    """The stream must carry its leading blocks once, and the bit rate per packet.
 
-    Each channel receiver writes its own section header and interface description, so there
-    is one of each per channel that produced a packet - no more, which is what a repeated
-    interface description would mean.
+    All channels share one pcapng header block, so there is one section header and one
+    interface description for the whole stream; a section per channel invites a packet
+    between another channel's section header and its interface description.
     """
     sample = multi_channel_fileinfo[filename]
     result = run_isolated(receive, filename, FULL_OVERSAMPLING)
-    channels_with_packets = len(result['per_channel'])
 
-    assert result['section_headers'] == channels_with_packets
-    assert result['interface_descriptions'] == channels_with_packets
+    assert result['section_headers'] == 1
+    assert result['interface_descriptions'] == 1
 
     config = WiSunConfiguration(sample.regulatory_domain, sample.channel_plan_id, sample.phy_mode_id)
     assert result['bit_rates'] == [config.radio_configuration().data_rate()]
