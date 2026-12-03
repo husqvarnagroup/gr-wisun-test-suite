@@ -9,9 +9,9 @@ The recordings carry no stored reference payload bits -- only expected packet le
 resulting payloads as ground truth for the bit error rate measurement in
 `test_single_channel_noise.py`, after checking each one against the frame check sequence
 the receiver already computes -- for both the coded and the uncoded path, now that both
-validate it (gr-wisun's `pdu_fec_decode` and `pdu_fcs_check`). A reference that fails that
-check is not used: feeding a wrong reference into every bit error count downstream would
-be worse than simply having one fewer reference to match against.
+validate it (gr-wisun's `pdu_fec_decode` and `pdu_fcs_check`). Only a decode that holds
+every packet, each with a valid frame check sequence, is used: a wrong or missing reference
+would distort every bit error count downstream.
 """
 
 from functools import cache
@@ -19,38 +19,44 @@ from functools import cache
 from receiver import single_channel_packet_receiver
 from sample_files import fileinfo, uses_fec
 
-# Decimation for the clean reference decode. Any value the clean-sample tests pass at
-# works; this matches test_single_channel_noise.py's own default.
-DECIMATION = 2
+# Decimations to try for the clean reference decode, in order. A decode that misses a packet
+# is not usable: a packet missing from the references is matched against another of the
+# same length instead, which counts as bit errors in a packet that is in fact intact. Which
+# decimation receives everything depends on the recording - receiver acquisition still
+# loses the odd packet on a clean signal - so the first that does is taken.
+DECIMATIONS = (2, 4, 5, 1)
 
 
-@cache
-def reference_packets(filename):
-    """Return the payloads of a clean decode of `filename`, verified by frame check sequence."""
+def clean_decode(filename, decimation):
+    """Decode `filename` without impairment and return (payloads, FCS verdicts)."""
     _, sample_rate, frequency_offset, channel_spacing, symbol_rate, _, phy_mode_id = fileinfo[filename]
     rx = single_channel_packet_receiver(filename,
                                         sample_rate=sample_rate,
                                         frequency_offset=frequency_offset,
                                         channel_spacing=channel_spacing,
-                                        decimation=DECIMATION,
-                                        samples_per_symbol=sample_rate // DECIMATION // symbol_rate,
+                                        decimation=decimation,
+                                        samples_per_symbol=sample_rate // decimation // symbol_rate,
                                         gated_power_squelch=False,
                                         fec=uses_fec(phy_mode_id))
     rx.process()
+    return [bytes(message) for message in rx.get_all_messages()], rx.get_fcs_verdicts()
 
-    messages = rx.get_all_messages()
-    references, rejected = [], 0
-    for message, valid in zip(messages, rx.get_fcs_verdicts(), strict=True):
-        if not valid:
-            rejected += 1
+
+@cache
+def reference_packets(filename):
+    """Return the payloads of a complete clean decode of `filename`, verified by frame check sequence."""
+    _, sample_rate, _, _, symbol_rate, expected_lengths, _ = fileinfo[filename]
+    for decimation in DECIMATIONS:
+        if sample_rate // decimation % symbol_rate:
             continue
-        references.append(bytes(message))
+        messages, verdicts = clean_decode(filename, decimation)
+        if [len(message) for message in messages] == expected_lengths and all(verdicts):
+            return messages
     # Loudly, rather than quietly returning a thinner reference set: every bit error
-    # measured later is counted against these, so losing some would weaken that
-    # measurement invisibly while the tests still passed.
-    assert not rejected, (f"{filename}: {rejected} of {len(messages)} packets from a clean "
-                          "decode failed their frame check sequence")
-    return references
+    # measured later is counted against these, so a missing or corrupted one would distort
+    # that measurement invisibly while the tests still passed.
+    raise AssertionError(f"{filename}: no clean decode at decimations {DECIMATIONS} received every packet "
+                         "with a valid frame check sequence")
 
 
 def hamming_distance(a, b):
