@@ -11,6 +11,19 @@ from receiver import decode_sample_file
 from sample_files import fileinfo
 
 
+def assert_packets(rx, packets, expected_packet_lengths):
+    """Assert that every packet was received, with the right length and a valid frame check sequence.
+
+    The length alone does not tell a corrupted packet from an intact one.
+    """
+    assert len(packets) == len(expected_packet_lengths), \
+        f"wrong number of packets received ({len(packets)} / {len(expected_packet_lengths)})"
+    for i in range(len(packets)):
+        assert len(packets[i]) == expected_packet_lengths[i], "wrong packet length"
+    fcs_valid = rx.get_fcs_verdicts()
+    assert all(fcs_valid), f"invalid frame check sequence: {fcs_valid}"
+
+
 @pytest.mark.parametrize("decimation", [1, 4, 5, 10])
 @pytest.mark.parametrize("gated_power_squelch", [False, True])
 def test_ping_packets_50ksps(decimation, gated_power_squelch):
@@ -19,17 +32,15 @@ def test_ping_packets_50ksps(decimation, gated_power_squelch):
     _, sample_rate, frequency_offset, channel_spacing, symbol_rate, expected_packet_lengths, _ = \
         fileinfo[filename]
     samples_per_symbol = sample_rate // decimation // symbol_rate
-    _, packets = decode_sample_file(filename,
-                                    len(expected_packet_lengths),
-                                    sample_rate=sample_rate,
-                                    frequency_offset=frequency_offset,
-                                    channel_spacing=channel_spacing,
-                                    decimation=decimation,
-                                    samples_per_symbol=samples_per_symbol,
-                                    gated_power_squelch=gated_power_squelch)
-    assert len(packets) == len(expected_packet_lengths)
-    for i in range(len(packets)):
-        assert len(packets[i]) == expected_packet_lengths[i]
+    rx, packets = decode_sample_file(filename,
+                                     len(expected_packet_lengths),
+                                     sample_rate=sample_rate,
+                                     frequency_offset=frequency_offset,
+                                     channel_spacing=channel_spacing,
+                                     decimation=decimation,
+                                     samples_per_symbol=samples_per_symbol,
+                                     gated_power_squelch=gated_power_squelch)
+    assert_packets(rx, packets, expected_packet_lengths)
 
 
 @pytest.mark.parametrize("decimation", [1, 2, 5])
@@ -43,18 +54,15 @@ def test_ping_packets_100ksps(decimation, gated_power_squelch, filename):
     _, sample_rate, frequency_offset, channel_spacing, symbol_rate, expected_packet_lengths, _ = \
         fileinfo[filename]
     samples_per_symbol = sample_rate // decimation // symbol_rate
-    _, packets = decode_sample_file(filename,
-                                    len(expected_packet_lengths),
-                                    sample_rate=sample_rate,
-                                    frequency_offset=frequency_offset,
-                                    channel_spacing=channel_spacing,
-                                    decimation=decimation,
-                                    samples_per_symbol=samples_per_symbol,
-                                    gated_power_squelch=gated_power_squelch)
-    assert len(packets) == len(expected_packet_lengths), \
-        f"wrong number of packets received ({len(packets)} / {len(expected_packet_lengths)})"
-    for i in range(len(packets)):
-        assert len(packets[i]) == expected_packet_lengths[i], "wrong packet length"
+    rx, packets = decode_sample_file(filename,
+                                     len(expected_packet_lengths),
+                                     sample_rate=sample_rate,
+                                     frequency_offset=frequency_offset,
+                                     channel_spacing=channel_spacing,
+                                     decimation=decimation,
+                                     samples_per_symbol=samples_per_symbol,
+                                     gated_power_squelch=gated_power_squelch)
+    assert_packets(rx, packets, expected_packet_lengths)
 
 
 def test_a_decode_that_falls_short_is_retried(monkeypatch):

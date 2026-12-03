@@ -16,8 +16,6 @@ be worse than simply having one fewer reference to match against.
 
 from functools import cache
 
-import pmt
-
 from receiver import single_channel_packet_receiver
 from sample_files import fileinfo, uses_fec
 
@@ -41,10 +39,9 @@ def reference_packets(filename):
     rx.process()
 
     messages = rx.get_all_messages()
-    valid_tags = rx.get_all_message_tags('wisun-fcs-valid')
     references, rejected = [], 0
-    for message, tag in zip(messages, valid_tags, strict=True):
-        if pmt.is_null(tag) or not pmt.to_python(pmt.cdr(tag)):
+    for message, valid in zip(messages, rx.get_fcs_verdicts(), strict=True):
+        if not valid:
             rejected += 1
             continue
         references.append(bytes(message))

@@ -49,6 +49,10 @@ class single_channel_packet_receiver(gr.top_block):
         """Get all messages."""
         return self.get_messages_since(0)
 
+    def get_fcs_verdicts(self):
+        """Get the receiver's frame check sequence verdict for every message, in order."""
+        return [pmt.to_python(pmt.cdr(tag)) for tag in self.get_all_message_tags('wisun-fcs-valid')]
+
     def get_all_message_tags(self, key):
         """Get all message tags with given key."""
         msgs = [self.msg_debug.get_message(i) for i in range(self.msg_debug.num_messages())]

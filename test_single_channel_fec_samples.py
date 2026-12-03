@@ -72,7 +72,7 @@ def test_fec_packets_decode_without_corrections(decimation, filename):
     # get_all_message_tags returns the whole (key . value) pair
     metrics = [pmt.to_python(pmt.cdr(tag)) for tag in rx.get_all_message_tags('wisun-fec-metric')]
     assert metrics == [0] * len(expected_packet_lengths), f"packets needed corrections: {metrics}"
-    fcs_valid = [pmt.to_python(pmt.cdr(tag)) for tag in rx.get_all_message_tags('wisun-fcs-valid')]
+    fcs_valid = rx.get_fcs_verdicts()
     assert all(fcs_valid), f"invalid frame check sequence: {fcs_valid}"
 
 
