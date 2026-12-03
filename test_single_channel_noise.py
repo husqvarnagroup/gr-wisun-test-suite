@@ -13,7 +13,8 @@ check two different things:
   for the coded samples a valid frame check sequence. This is the sharp check — noise must
   cost packets, never invent them — and it holds at ratios far below the point where
   anything is still decoded, which is where it matters most.
-- at least a floor fraction of packets still comes out. This is the loose check. It exists
+- at least a floor fraction of packets still comes out intact, i.e. with a valid frame check
+  sequence. This is the loose check. It exists
   to catch a collapse of the receive chain, not to pin down a decode rate: the floors come
   from a measured baseline with margin, so they say "no worse than it was" rather than "as
   good as it should be". Only ratios where the baseline actually decodes something carry a
@@ -29,7 +30,6 @@ Run `pytest -m sweep -s` for the curve these floors were read off; see README.md
 
 from functools import cache
 
-import pmt
 import pytest
 
 from channel import ChannelImpairment, measure_power
@@ -141,10 +141,15 @@ def measure_point(filename, snr_db=None, carrier_offset_hz=0.0, epsilon=1.0,
     came out with a bad frame check sequence, and a bit error count against a clean-decode
     reference (see `reference.py`).
 
-    The bit error count is conditioned on successful framing: a packet that never decodes
-    contributes to `decoded`/`transmitted` (the packet-error-rate side), not to
-    `bit_errors`/`bits_compared`, since there is no bit alignment to compare without a
-    frame. The two must not be combined into one rate.
+    A packet counts as decoded only if it has a plausible length and its frame check
+    sequence verifies: one that frames but is corrupted is a lost packet as far as the
+    packet error rate is concerned.
+
+    The bit error count is conditioned on successful framing, i.e. on a plausible length,
+    whatever the frame check sequence says: a packet that never frames contributes to
+    `decoded`/`transmitted` (the packet-error-rate side), not to `bit_errors`/`bits_compared`,
+    since there is no bit alignment to compare without a frame. The two must not be combined
+    into one rate.
     """
     expected_lengths = fileinfo[filename][5]
     plausible = set(expected_lengths)
@@ -159,19 +164,21 @@ def measure_point(filename, snr_db=None, carrier_offset_hz=0.0, epsilon=1.0,
         impairment = ChannelImpairment(filename, snr_db=snr_db, carrier_offset_hz=carrier_offset_hz,
                                        epsilon=epsilon, seed=seed)
         rx = receive(filename, impairment, decimation)
-        for packet in rx.get_all_messages():
+        verdicts = rx.get_fcs_verdicts()
+        for packet, fcs_valid in zip(rx.get_all_messages(), verdicts, strict=True):
             payload = bytes(packet)
             if len(payload) in plausible:
-                decoded += 1
+                decoded += fcs_valid
                 match = best_match(payload, references)
                 if match is not None:
                     bit_errors += hamming_distance(payload, match)
                     bits_compared += 8 * len(payload)
             else:
                 implausible.append(len(payload))
+        # only a coded packet has to verify: its path metric already rules out noise, while
+        # an uncoded one with a flipped bit is damaged rather than invented
         if uses_fec(fileinfo[filename][6]):
-            fcs_invalid += sum(1 for tag in rx.get_all_message_tags('wisun-fcs-valid')
-                               if not pmt.to_python(pmt.cdr(tag)))
+            fcs_invalid += verdicts.count(False)
 
     return {
         'decoded': decoded,
@@ -410,7 +417,7 @@ def test_decode_rate_vs_clock_error_does_not_regress(filename, epsilon):
 
 @pytest.mark.parametrize("filename,snr_db", BIT_ERROR_RATE_POINTS)
 def test_bit_error_rate_does_not_regress(filename, snr_db):
-    """Bit error rate, among packets that still decode, must not exceed the baseline ceiling."""
+    """Bit error rate, among packets that still frame, must not exceed the baseline ceiling."""
     result = run_point(filename, snr_db=snr_db)
     assert result['bits_compared'] > 0, "no decoded packet could be matched to a reference"
     rate = result['bit_errors'] / result['bits_compared']
