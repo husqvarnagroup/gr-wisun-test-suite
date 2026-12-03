@@ -90,7 +90,7 @@ MultiChannelSample = namedtuple("MultiChannelSample", [
     "channel_plan_id",
     "phy_mode_id",
     "expected_packets",         # Wi-SUN channel -> payload lengths, in the order received
-    "packets_at_default",       # how many the default channelizer oversampling gets
+    "packets_at_oversampling_4",  # how many a channelizer oversampling of 4 gets
     "clipped_input_samples",    # samples at full scale, i.e. how hard the input was driven
     "crc_error_packets",        # (channel, length) of the frames whose FCS does not verify
     "duplicate_frames",         # frames received a second time at once, i.e. copies
@@ -123,7 +123,7 @@ multi_channel_fileinfo = {
                 28: [167, 50],
                 31: [142, 56],
             },
-            packets_at_default=18,
+            packets_at_oversampling_4=20,
             clipped_input_samples=0,
             crc_error_packets=[],
             duplicate_frames=0),
@@ -138,8 +138,10 @@ multi_channel_fileinfo = {
                 "down: channel 1 again on 26, channel 2 on 27 and channel 4 on 29. All three are frames of the "
                 "device whose crystal is 24 ppm low, while the other device - which arrives some 8 dB stronger - "
                 "produces none, so they are that transmitter's spurious emission rather than anything in the "
-                "receiver. The gain only lifted them above the noise. Two of the three are corrupted and their "
-                "frame check sequence says so; the third is bit-exact and indistinguishable from a real frame."),
+                "receiver. The gain only lifted them above the noise. Two of the three are corrupted: the copy "
+                "on 26 fails its frame check sequence and the one on 27 does not decode as a frame at all; the "
+                "third is bit-exact and indistinguishable from a real frame. A fourth copy, of channel 30's "
+                "reply, appears 1.2 MHz below it on channel 24, also bit-exact."),
             sample_rate=8_000_000,
             center_frequency=866_700_000,
             regulatory_domain="EU",
@@ -155,17 +157,17 @@ multi_channel_fileinfo = {
                 15: [142, 56],
                 20: [167, 50],
                 21: [142, 56],
+                24: [142],          # a copy of channel 30's reply
                 26: [167],          # a copy of channel 1's request
-                27: [167],          # a copy of channel 2's request
                 29: [56],           # a copy of channel 4's acknowledgement
                 30: [142, 56],
             },
-            packets_at_default=19,
+            packets_at_oversampling_4=23,
             clipped_input_samples=10252,
-            crc_error_packets=[(26, 167), (27, 167)],
-            # of the three copies only the bit-exact one is found this way; the other two
-            # differ from their originals, which is what their failed FCS says
-            duplicate_frames=1),
+            crc_error_packets=[(26, 167)],
+            # only the bit-exact copies are found this way; the one on 26 differs from its
+            # original, which is what its failed FCS says
+            duplicate_frames=2),
 }
 
 
