@@ -23,6 +23,22 @@ CI installs.
 pytest
 ```
 
+Code checks
+===========
+
+The linters are configured in `pyproject.toml` (ruff), `.rumdl.toml`
+(Markdown), `.yamllint` and `.codespellrc`, and declared as a `uv`
+dependency group, so each runs without installing anything first:
+
+```bash
+uv run --group dev ruff check .
+uv run --group dev codespell
+uv run --group dev rumdl check .
+uv run --group dev yamllint .
+```
+
+These are the checks CI runs, along with `reuse lint` for licensing.
+
 Samples
 =======
 

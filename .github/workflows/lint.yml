@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: 2026 GARDENA GmbH
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+name: code checks
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: checkout
+        uses: actions/checkout@v5
+      - name: install uv
+        uses: astral-sh/setup-uv@v5
+      - name: run ruff
+        run: uv run --group dev ruff check .
+      - name: run codespell
+        run: uv run --group dev codespell
+      - name: check Markdown
+        run: uv run --group dev rumdl check .
+      - name: check YAML
+        run: uv run --group dev yamllint .
