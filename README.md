@@ -66,14 +66,13 @@ Tests covering many channels
 
 `test_multi_channel_samples.py` drives `multi_channel_receiver`, i.e.
 the polyphase channelizer plus one receive chain per channel, which the
-single-channel tests never reach. Two properties only show up there:
+single-channel tests never reach. Three properties only show up there:
 
 - **the samples per symbol the channelizer leaves.** Its normal output
   rate is the channel spacing, which is twice the symbol rate for every
-  Wi-SUN FSK mode, and 2 samples per symbol costs packets. The complete
-  decode is asserted at the oversampling that achieves it; the default,
-  which trades packets for the headroom to keep up with an SDR, gets a
-  floor of its own.
+  Wi-SUN FSK mode. The complete decode is asserted at the default
+  oversampling of 2, i.e. 4 samples per symbol; an oversampling of 4 gets
+  a floor of its own.
 - **channels the regulatory mask excludes.** Devices do transmit there,
   so the receiver listens and reports; a test asserts packets on those
   channels come through rather than being dropped.
@@ -81,10 +80,10 @@ single-channel tests never reach. Two properties only show up there:
   high a gain. Its input clips, one request was retransmitted after going
   unacknowledged, and three frames appear a second time 5 MHz above their
   own channel, 25 to 27 dB down — the spurious emission of one of the two
-  devices, which the gain lifted above the noise rather than created.
-  Tests pin the clipping count, the frames whose check sequence fails, and
-  the one copy that is bit-exact and so can only be found by having been
-  received already.
+  devices, which the gain lifted above the noise rather than created; a
+  fourth appears 1.2 MHz below its channel. Tests pin the clipping count,
+  the frames whose check sequence fails, and the copies that are
+  bit-exact and so can only be found by having been received already.
 
 The receiver's output is a pcapng stream rather than bare packets, so
 `pcapng.py` reads it the way Wireshark would. That also checks the
@@ -163,11 +162,11 @@ ceiling after a change to `gr-wisun`, run the matching sweep before and
 after, and set each value in the matching dictionary below the new
 measurement — roughly half of it wherever the baseline is far from 1.0
 (for a decode-rate floor), since those points sit on a cliff and move a
-long way for a small change anywhere in the chain. Bit error rate has
-been exactly zero at every point measured so far — a packet that still
-frames and passes its own checks has not been seen to carry a wrong
-bit — so its ceilings are a small fixed margin rather than half the
-baseline.
+long way for a small change anywhere in the chain. Bit error rate is
+exactly zero at every point it has a ceiling for — a packet that passes
+its own checks has not been seen to carry a wrong bit, and only below
+those points do framed packets fail theirs — so its ceilings are a small
+fixed margin rather than half the baseline.
 
 Note that these numbers are not directly comparable with the
 clean-sample tests: `channel_model` puts an `mmse_resampler` in the

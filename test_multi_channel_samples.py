@@ -23,10 +23,12 @@ from pcapng import INTERFACE_DESCRIPTION_BLOCK, SECTION_HEADER_BLOCK, parse_stre
 from receiver import multi_channel_packet_receiver
 from sample_files import expected_packet_count, multi_channel_fileinfo
 
-# The oversampling needed to decode everything. The default is lower, trading packets for
-# the headroom to keep up with an SDR, so the complete decode is asserted at this one and
-# the default gets a floor of its own.
-FULL_OVERSAMPLING = 4
+# The oversampling the complete decode is asserted at: the default.
+FULL_OVERSAMPLING = None
+
+# A higher oversampling, which gets a floor of its own: it costs more CPU without receiving
+# more here, and one request of the high-gain recording is not even detected at it.
+HIGHER_OVERSAMPLING = 4
 
 SAMPLES = sorted(multi_channel_fileinfo.keys())
 
@@ -67,16 +69,12 @@ def test_every_packet_is_received(filename):
 
 
 @pytest.mark.parametrize("filename", SAMPLES)
-def test_the_default_oversampling_receives_most_packets(filename):
-    """The default must stay close to the complete decode.
-
-    It is deliberately below what decodes everything, so this is a floor rather than an
-    equality: 2 samples per symbol would receive little more than half.
-    """
+def test_a_higher_oversampling_receives_most_packets(filename):
+    """A higher oversampling must stay close to the complete decode."""
     sample = multi_channel_fileinfo[filename]
-    result = run_isolated(receive, filename, None)
+    result = run_isolated(receive, filename, HIGHER_OVERSAMPLING)
 
-    assert result['total'] >= sample.packets_at_default
+    assert result['total'] >= sample.packets_at_oversampling_4
 
 
 @pytest.mark.parametrize("filename", SAMPLES)
