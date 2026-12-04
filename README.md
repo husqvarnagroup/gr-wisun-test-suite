@@ -75,7 +75,7 @@ Tests covering many channels
 
 `test_multi_channel_samples.py` drives `multi_channel_receiver`, i.e.
 the polyphase channelizer plus one receive chain per channel, which the
-single-channel tests never reach. Three properties only show up there:
+single-channel tests never reach. These properties only show up there:
 
 - **the samples per symbol the channelizer leaves.** Its normal output
   rate is the channel spacing, which is twice the symbol rate for every
@@ -85,6 +85,10 @@ single-channel tests never reach. Three properties only show up there:
 - **channels the regulatory mask excludes.** Devices do transmit there,
   so the receiver listens and reports; a test asserts packets on those
   channels come through rather than being dropped.
+- **every channel the mask allows.** Two recordings hold one train of
+  PAN advertisements and of PAN configurations, i.e. one frame per
+  allowed channel; a test asserts exactly one packet on each, with the
+  channels taken from the channel plan.
 - **what too much gain does.** One recording was deliberately made at too
   high a gain. Its input clips, one request was retransmitted after going
   unacknowledged, and three frames appear a second time 5 MHz above their
