@@ -97,6 +97,9 @@ single-channel tests never reach. These properties only show up there:
   fourth appears 1.2 MHz below its channel. Tests pin the clipping count,
   the frames whose check sequence fails, and the copies that are
   bit-exact and so can only be found by having been received already.
+  Early devices had a hardware defect that made them transmit two
+  sidebands at about ±5 MHz from the carrier, which likely caused
+  these copies.
 
 The receiver's output is a pcapng stream rather than bare packets, so
 `pcapng.py` reads it the way Wireshark would. That also checks the
