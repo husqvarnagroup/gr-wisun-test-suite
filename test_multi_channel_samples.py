@@ -21,7 +21,7 @@ from gnuradio.wisun.configuration import WiSunConfiguration
 from isolation import run_isolated
 from pcapng import INTERFACE_DESCRIPTION_BLOCK, SECTION_HEADER_BLOCK, parse_stream
 from receiver import multi_channel_packet_receiver
-from sample_files import expected_packet_count, multi_channel_fileinfo
+from sample_files import TRAIN_SAMPLES, expected_packet_count, multi_channel_fileinfo
 
 # The oversampling the complete decode is asserted at: the default.
 FULL_OVERSAMPLING = None
@@ -31,6 +31,9 @@ FULL_OVERSAMPLING = None
 HIGHER_OVERSAMPLING = 4
 
 SAMPLES = sorted(multi_channel_fileinfo.keys())
+
+# the trains are only sent on the channels the mask allows
+MASK_EXCLUDED_SAMPLES = [filename for filename in SAMPLES if filename not in TRAIN_SAMPLES]
 
 
 def receive(filename, oversampling):
@@ -77,7 +80,23 @@ def test_a_higher_oversampling_receives_most_packets(filename):
     assert result['total'] >= sample.packets_at_oversampling_4
 
 
-@pytest.mark.parametrize("filename", SAMPLES)
+@pytest.mark.parametrize("filename", TRAIN_SAMPLES)
+def test_a_train_is_received_once_on_every_channel_of_the_mask(filename):
+    """A frame sent on every channel the mask allows must be received exactly once on each.
+
+    The channels come from the Wi-SUN configuration rather than from the expected packets, so
+    this also checks those against the channel plan.
+    """
+    sample = multi_channel_fileinfo[filename]
+    config = WiSunConfiguration(sample.regulatory_domain, sample.channel_plan_id, sample.phy_mode_id)
+    allowed = set(config.channels()) - set(config.channels_outside_mask())
+    result = run_isolated(receive, filename, FULL_OVERSAMPLING)
+
+    received = {channel: len(lengths) for channel, lengths in result['per_channel'].items()}
+    assert received == dict.fromkeys(allowed, 1)
+
+
+@pytest.mark.parametrize("filename", MASK_EXCLUDED_SAMPLES)
 def test_channels_the_regulatory_mask_excludes_are_received(filename):
     """Packets on channels the mask excludes must be reported, not dropped.
 

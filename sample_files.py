@@ -96,6 +96,9 @@ MultiChannelSample = namedtuple("MultiChannelSample", [
     "duplicate_frames",         # frames received a second time at once, i.e. copies
 ])
 
+# the channels the EU channel mask allows for channel plan 33
+EU_CHANNEL_PLAN_33_MASK_CHANNELS = [*range(27), 29, 34]
+
 multi_channel_fileinfo = {
     'samples/multi_channel/ping_5x_8Msps_866.7MHz_EU_channel_plan_33_phy_type_1_phy_mode_3.cfile':
         MultiChannelSample(
@@ -168,7 +171,45 @@ multi_channel_fileinfo = {
             # only the bit-exact copies are found this way; the one on 26 differs from its
             # original, which is what its failed FCS says
             duplicate_frames=2),
+    'samples/multi_channel/pan_advertisement_train_7.2Msps_866.5MHz_EU_channel_plan_33_phy_type_1_phy_mode_3.cfile':
+        MultiChannelSample(
+            description=(
+                "One train of PAN advertisements: the same frame sent once on each channel the EU channel mask "
+                "for plan 33 allows, in ascending order, with a pause of about 0.7 s partway through. Recorded "
+                "with gr-wisun-multi-channel-sniffer-gui; the idle stretches have been cut out, leaving 60 ms "
+                "around each of the two groups, which was measured not to change what the receiver decodes."),
+            sample_rate=7_200_000,
+            center_frequency=866_500_000,
+            regulatory_domain="EU",
+            channel_plan_id=33,
+            phy_mode_id=0x13,
+            expected_packets={channel: [64] for channel in EU_CHANNEL_PLAN_33_MASK_CHANNELS},
+            packets_at_oversampling_4=29,
+            clipped_input_samples=0,
+            crc_error_packets=[],
+            duplicate_frames=0),
+    'samples/multi_channel/pan_configuration_train_7.2Msps_866.5MHz_EU_channel_plan_33_phy_type_1_phy_mode_3.cfile':
+        MultiChannelSample(
+            description=(
+                "One train of PAN configurations, sent like the PAN advertisements above, with a pause of about "
+                "0.5 s partway through. Cut the same way."),
+            sample_rate=7_200_000,
+            center_frequency=866_500_000,
+            regulatory_domain="EU",
+            channel_plan_id=33,
+            phy_mode_id=0x13,
+            expected_packets={channel: [131] for channel in EU_CHANNEL_PLAN_33_MASK_CHANNELS},
+            packets_at_oversampling_4=29,
+            clipped_input_samples=0,
+            crc_error_packets=[],
+            duplicate_frames=0),
 }
+
+# Recordings of one frame sent on every channel the regulatory channel mask allows
+TRAIN_SAMPLES = [
+    'samples/multi_channel/pan_advertisement_train_7.2Msps_866.5MHz_EU_channel_plan_33_phy_type_1_phy_mode_3.cfile',
+    'samples/multi_channel/pan_configuration_train_7.2Msps_866.5MHz_EU_channel_plan_33_phy_type_1_phy_mode_3.cfile',
+]
 
 
 def expected_packet_count(sample):
